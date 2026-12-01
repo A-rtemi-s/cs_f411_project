@@ -192,4 +192,4 @@ Comparing the three approaches makes the trade-offs between correctness and spee
 ## 9. Contribution Statement
 
 * **Miko Lemecha:** Implemented the direct recursive algorithm (`rodVal`) and greedy heuristic (`greedyRod`), answers and results in questions 1 and 3, wrote the induction correctness proof, complexity analysis in Question 6, and `README.md`.
-* **Artyom Kesler:** Implemented bottom-up dynamic programming (`rodCutBottomUpDP`), wrote the induction correctness proof, complexity analysis in Question 6, DP complexity justification, and `README.md`.
+* **Artyom Kesler:** Implemented bottom-up dynamic programming (`rodCutBottomUpDP`), formatted report.md, wrote the induction correctness proof, complexity analysis in Question 6, and `README.md`.
