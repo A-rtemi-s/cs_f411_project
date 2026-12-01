@@ -1,13 +1,39 @@
-# CS 411 Project - Rod Cutting
+# CS F411 Project: Rod Cutting
 
-Comparing Recursive, Dynamic Programming, and Greedy Algorithms
+**Team:** Miko Lemecha, Artyom Kesler  
+**Language & Version:** C++17 (tested with `g++ 16.2.0`, C++ Standard Library only)
 
-## Language & Build
-- **Language:** C++ (`C++17` standard) *Local compiler version: g++ 16.2.0*
-- **Source File:** `rod_cutting.cpp`
-- **Dependencies:** C++ Standard Library only
-- **Compile:**
-  ```bash
-  g++ rod_cutting.cpp -o rod_cutting
-  ./rod_cutting
-  ```bash
+## How to Compile & Run
+
+**Compile:**
+```bash
+g++ -std=c++17 -Wall -Wextra -Wpedantic rod_cutting.cpp -o rod_cutting
+```
+
+**Run:**
+```bash
+./rod_cutting          # Linux / macOS
+.\rod_cutting.exe      # Windows
+```
+
+## Input Format
+
+* **Built-in tests & benchmarks (default):** Run `./rod_cutting` with no arguments.
+* **Command-line input:** `./rod_cutting <n> <p1> <p2> ... <pn>` where `n` is the rod length and `p1 ... pn` are `n` space-separated integer prices (`p[i]` = price of piece length `i`).
+* **Interactive input:** Run `./rod_cutting --custom` and enter `n` followed by `n` space-separated integer prices when prompted.
+
+## Sample Command & Execution
+
+**Command:**
+```bash
+./rod_cutting 5 2 5 7 8 10
+```
+
+**Output:**
+```text
+Custom CLI Input
+  n = 5, prices = [2, 5, 7, 8, 10]
+  DP max revenue : 12
+  DP cutting plan: [1, 2, 2]
+  Plan verified  : PASS
+```
