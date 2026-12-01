@@ -25,7 +25,21 @@ In `rod_cutting.cpp`, we compare three algorithmic approaches to this problem:
 
 ## 2. Direct Recursive Algorithm (Question 1)
 
-*(TODO: Complete Question 1(a)–(d), note recurrence $R(0)=0, R(n)=\max_{1\le i\le n}\{p[i]+R(n-i)\}$ and running time $\Theta(2^n)$.*
+* **a)** See `rod_cutting.cpp` (`rodVal`).
+* **b)** $R(0) = 0$ is the base case. A rod of length $0$ is worth $0$. $R(n)$ is the maximum value rod cutting of rod length $n$. $p[i]$ is the value of rod length $i$. $R(n - i)$ is the maximum value rod cutting of length $n - i$. $\max\{p[i] + R(n - i)\}$ is the greatest value of $p[i] + R(n - i)$ for all $1 \le i \le n$.
+* **c)** The running time of this algorithm is $\Theta(2^n)$. Since the program does not store $R(i)$ for any $i$, it must make $2^n - 1$ recursive calls ($2^n$ total calls including the initial call) to find $R(n)$. For example, calculating $R(5)$ requires calculating $R(4)$ once, $R(3)$ twice, $R(2)$ four times, and $R(1)$ eight times.
+* **d)**
+
+| Rod Size | Prices | Output | Expected |
+| :---: | :--- | :---: | :---: |
+| 5 | `{2, 5, 7, 8, 10}` | 12 | 12 |
+| 4 | `{1, 3, 5, 10}` | 10 | 10 |
+| 6 | `{2, 6, 7, 8, 10, 12}` | 18 | 18 |
+| 4 | `{1, 5, 8, 9}` | 10 | 10 |
+| 1 | `{1}` | 1 | 1 |
+| 5 | `{1, 2, 3, 2, 1}` | 5 | 5 |
+| 4 | `{1, 1, 1, 1}` | 4 | 4 |
+| 10 | `{0, 1, 0, 0, 0, 0, 0, 0, 0, 2}` | 5 | 5 |
 
 ---
 
@@ -39,7 +53,18 @@ Therefore, every leftover piece has length $j - i$, and since $i \ge 1$, that le
 
 ## 4. Greedy Heuristic (Question 3)
 
-*(TODO: Complete Question 3(a)–(c); note that greedy is not always optimal.)*
+* **a)** At each step, the program will always cut a piece off the rod that corresponds to the greatest price-to-size ratio ($\frac{p[i]}{i}$). It will continue to do this with the remainder of the rod until there is no remainder.
+* **b)**
+
+| Rod Size | Prices | Output | Expected |
+| :---: | :--- | :---: | :---: |
+| 5 | `{2, 5, 7, 8, 10}` | 12 | 12 |
+| 4 | `{1, 3, 5, 10}` | 10 | 10 |
+| 6 | `{2, 6, 7, 8, 10, 12}` | 18 | 18 |
+| 4 | `{1, 5, 8, 9}` | 9 | 10 |
+| 1 | `{1}` | 1 | 1 |
+
+* **c)** The greedy solution cannot always be optimal since it is not always correct. Consider the case in row 4 of the table above. Given pricings $P(1) = 1$, $P(2) = 5$, $P(3) = 8$, and $P(4) = 9$, the optimal solution cuts the rod into two pieces of length $2$, yielding a score of $10$. However, the greedy algorithm cuts the rod into lengths $3$ and $1$, since the greatest price-to-length ratio is $8/3$ at $P(3)$, yielding a total score of $9$. Since $9 < 10$, the algorithm fails.
 
 ---
 
@@ -166,3 +191,5 @@ Comparing the three approaches makes the trade-offs between correctness and spee
 
 ## 9. Contribution Statement
 
+* **Miko Lemecha:** Implemented the direct recursive algorithm (`rodVal`) and greedy heuristic (`greedyRod`), answers and results in questions 1 and 3, wrote the induction correctness proof, complexity analysis in Question 6, and `README.md`.
+* **Artyom Kesler:** Implemented bottom-up dynamic programming (`rodCutBottomUpDP`), wrote the induction correctness proof, complexity analysis in Question 6, DP complexity justification, and `README.md`.
