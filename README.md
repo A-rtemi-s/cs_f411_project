@@ -33,7 +33,9 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic rod_cutting.cpp -o rod_cutting
 ```text
 Custom CLI Input
   n = 5, prices = [2, 5, 7, 8, 10]
-  DP max revenue : 12
-  DP cutting plan: [1, 2, 2]
-  Plan verified  : PASS
+  Direct recursive rev : 12 (matches DP)
+  DP max revenue       : 12
+  DP cutting plan      : [1, 2, 2]
+  DP plan verified     : PASS (length sum = 5, revenue sum = 12)
+  Greedy revenue       : 12 (matches optimal)
 ```

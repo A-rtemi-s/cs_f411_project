@@ -56,13 +56,13 @@ Therefore, every leftover piece has length $j - i$, and since $i \ge 1$, that le
 * **a)** At each step, the program will always cut a piece off the rod that corresponds to the greatest price-to-size ratio ($\frac{p[i]}{i}$). It will continue to do this with the remainder of the rod until there is no remainder.
 * **b)**
 
-| Rod Size | Prices | Output | Expected |
-| :---: | :--- | :---: | :---: |
-| 5 | `{2, 5, 7, 8, 10}` | 12 | 12 |
-| 4 | `{1, 3, 5, 10}` | 10 | 10 |
-| 6 | `{2, 6, 7, 8, 10, 12}` | 18 | 18 |
-| 4 | `{1, 5, 8, 9}` | 9 | 10 |
-| 1 | `{1}` | 1 | 1 |
+| Rod Size | Prices | Greedy Output (Rev) | Greedy Cutting Plan | Expected Optimal |
+| :---: | :--- | :---: | :--- | :---: |
+| 5 | `{2, 5, 7, 8, 10}` | 12 | `[2, 2, 1]` | 12 |
+| 4 | `{1, 3, 5, 10}` | 10 | `[4]` | 10 |
+| 6 | `{2, 6, 7, 8, 10, 12}` | 18 | `[2, 2, 2]` | 18 |
+| 4 | `{1, 5, 8, 9}` | 9 | `[3, 1]` | 10 |
+| 1 | `{1}` | 1 | `[1]` | 1 |
 
 * **c)** The greedy solution cannot always be optimal since it is not always correct. Consider the case in row 4 of the table above. Given pricings $P(1) = 1$, $P(2) = 5$, $P(3) = 8$, and $P(4) = 9$, the optimal solution cuts the rod into two pieces of length $2$, yielding a score of $10$. However, the greedy algorithm cuts the rod into lengths $3$ and $1$, since the greatest price-to-length ratio is $8/3$ at $P(3)$, yielding a total score of $9$. Since $9 < 10$, the algorithm fails.
 
