@@ -330,6 +330,7 @@ bool runBenchmarks() {
     return allPassed;
 }
 
+// parses an int strictly — rejects partial junk like "12abc"
 bool parseStrictInt(const std::string& token, int& out) {
     try {
         std::size_t idx = 0;
