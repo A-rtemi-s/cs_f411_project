@@ -17,9 +17,9 @@ Note that there is no cost to cut the rod.
 
 In `rod_cutting.cpp`, we compare three algorithmic approaches to this problem:
 
-1. **Direct Recursive Algorithm: TODO**
-2. **Bottom-Up Dynamic Programming (`rodCutBottomUpDP`):** Computes and stores the optimal revenue from smallest subproblem to largest, while recording the optimal first piece length `firstCut[j]` at each step to reconstruct a valid optimal cutting plan.
-3. **Greedy Heuristic: TODO**
+1. **Direct Recursive Algorithm (`rodVal`):** Directly evaluates the recursive definition by trying every possible first cut and recursively solving the remaining length without storing past results.
+2. **Bottom-Up Dynamic Programming (`rodCutBottomUpDP`):** Computes and stores the optimal revenue from smallest subproblem to largest, while recording the optimal first piece length `firstCut[j]` at each step to create a valid optimal cutting plan.
+3. **Greedy Heuristic (`greedyRod`):** Repeatedly selects the fitting piece length with the highest price-per-unit ratio $p[i] / i$ and recurses on the remaining rod length.
 
 ---
 
@@ -91,4 +91,78 @@ For the worked example above (`n = 5`, `cuts = [1, 2, 2]`, `maxRevenue = 12`):
 * **Piece prices sum to reported revenue:** $p[1] + p[2] + p[2] = 2 + 5 + 5 = 12 = R[5]$.
 
 In `rod_cutting.cpp`, the function `verifyCutPlan()` enforces both checks programmatically on every run, confirming `PASS` across all executions.
+
+---
+
+## 6. Testing and Experimental Comparison (Question 5)
+
+### Required Test Cases
+We ran all three algorithms on the same price tables across the required common instance, a no-cut case, a multi-piece case, the greedy counterexample ($n = 4$), edge cases ($n = 1$ and $n = 0$), and three additional test cases. For every case, `verifyCutPlan()` confirmed that the DP cutting plan sums to $n$ and its prices sum to the reported optimal revenue:
+
+| Test Case | $n$ | Prices $p[1 \dots n]$ | Recursive Rev | DP Rev & Cuts | DP Verified | Greedy Rev |
+| :--- | :---: | :--- | :---: | :--- | :---: | :---: |
+| Common Instance | 5 | `[2, 5, 7, 8, 10]` | `12` | `12`, `[1, 2, 2]` | PASS | `12` (matches optimal) |
+| No-Cut Optimal | 4 | `[1, 3, 5, 10]` | `10` | `10`, `[4]` | PASS | `10` (matches optimal) |
+| Multi-Piece Optimal | 6 | `[2, 6, 7, 8, 10, 12]` | `18` | `18`, `[2, 2, 2]` | PASS | `18` (matches optimal) |
+| Greedy Counterexample | 4 | `[1, 5, 8, 9]` | `10` | `10`, `[2, 2]` | PASS | `9` (**SUBOPTIMAL**) |
+| Edge Case ($p=[7]$) | 1 | `[7]` | `7` | `7`, `[1]` | PASS | `7` (matches optimal) |
+| Edge Case ($p=[1]$) | 1 | `[1]` | `1` | `1`, `[1]` | PASS | `1` (matches optimal) |
+| Base Case Edge Test | 0 | `[]` | `0` | `0`, `[]` | PASS | `0` (matches optimal) |
+| Additional Case 1 | 5 | `[1, 2, 3, 2, 1]` | `5` | `5`, `[1, 1, 1, 1, 1]` | PASS | `5` (matches optimal) |
+| Additional Case 2 | 4 | `[1, 1, 1, 1]` | `4` | `4`, `[1, 1, 1, 1]` | PASS | `4` (matches optimal) |
+| Additional Case 3 | 10 | `[0, 1, 0, 0, 0, 0, 0, 0, 0, 2]` | `5` | `5`, `[2, 2, 2, 2, 2]` | PASS | `5` (matches optimal) |
+
+### Timing and Scalability Benchmark
+To see how the running times actually scale in practice, we timed all three algorithms on the same Windows 11 machine using `std::chrono::steady_clock`. We used a price table that starts with the common instance `{2, 5, 7, 8, 10}` and extends it with $p[i] = 2i$ for $i > 5$. For the direct recursive algorithm, we stopped at $n = 25$ (`MAX_RECURSIVE_N`) since larger sizes take far too long to finish; for DP and greedy, we also tested $n = 100, 500, 1000$:
+
+| Rod Length ($n$) | Rec Rev | DP Rev | Greedy Rev | Rec Time ($\mu$s) | DP Time ($\mu$s) | Greedy Time ($\mu$s) | Verified |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 5 | 12 | 12 | 12 | 0.11 | 0.46 | 0.03 | PASS |
+| 10 | 25 | 25 | 25 | 3.68 | 0.77 | 0.13 | PASS |
+| 15 | 37 | 37 | 37 | 118.59 | 1.14 | 0.29 | PASS |
+| 20 | 50 | 50 | 50 | 3,663.74 | 1.46 | 0.45 | PASS |
+| 25 | 62 | 62 | 62 | 109,267.90 | 2.04 | 0.67 | PASS |
+| 100 | N/A | 250 | 250 | N/A | 20.16 | 10.94 | PASS |
+| 500 | N/A | 1250 | 1250 | N/A | 445.25 | 301.37 | PASS |
+| 1000 | N/A | 2500 | 2500 | N/A | 1,754.27 | 1,164.18 | PASS |
+
+### Experimental Observations (Question 5e)
+* **Running-Time Growth:** The difference between exponential and polynomial growth shows up very quickly. Every time $n$ increases by $5$, the direct recursive runtime jumps by roughly $2^5 = 32\times$—going from $0.11\ \mu\text{s}$ at $n = 5$ to $109,267.90\ \mu\text{s}$ ($\approx 109.3\ \text{ms}$) at $n = 25$. By contrast, bottom-up DP grows smoothly like $n^2$: when $n$ doubles from $500$ to $1000$, the runtime increases by roughly $4\times$ (from $445.25\ \mu\text{s}$ to $1,754.27\ \mu\text{s}$), finishing $n = 1000$ in about $1.75\ \text{ms}$. Greedy runs even faster in practice ($1,164.18\ \mu\text{s}$ at $n = 1000$) because it does not allocate DP tables or reconstruct cut lists, though its per-step scan still scales quadratically in the worst case.
+* **Does Greedy Always Match Optimal?** No. Even though greedy happened to match the optimal revenue on the common $n = 5$ instance and our extended benchmark table (because length 2 had the best price-per-unit ratio of $2.5$ across the board), it fails on the $n = 4$ counterexample `p = [1, 5, 8, 9]`. There, greedy grabs the piece of length 3 first because $8/3 \approx 2.67$ is the highest ratio, which leaves a length-1 piece worth $1$ for a total of $9$, whereas cutting two pieces of length 2 earns $5 + 5 = 10$.
+
+---
+
+## 7. Complexity Analysis (Question 6)
+
+Excluding the input `prices` array, the worst-case running time and auxiliary space usage for all three implementations are:
+
+| Algorithm | Worst-Case Time | Auxiliary Space (excl. `prices`) |
+| :--- | :---: | :---: |
+| **Direct Recursive (`rodVal`)** | $\Theta(2^n)$ | $\Theta(n)$ |
+| **Bottom-Up DP (`rodCutBottomUpDP`)** | $\Theta(n^2)$ | $\Theta(n)$ |
+| **Greedy Heuristic (`greedyRod`)** | $O(n^2)$ | $O(n)$ |
+
+### Direct Recursive Algorithm (`rodVal`)
+* **Worst-Case Running Time — $\Theta(2^n)$:** Every time we call `rodVal(size, prices)`, it evaluates `size - 1` and loops over `i = size` down to `2`, making a recursive call for every smaller length `size - 1, size - 2, ..., 0`. If $T(n)$ is the total number of calls for length $n$, then $T(0) = 1$ and $T(n) = 1 + \sum_{k=0}^{n-1} T(k) = 2^n$. Because nothing is saved between calls, the exact same subproblems get recalculated over and over, leading to $\Theta(2^n)$ time.
+* **Auxiliary Space — $\Theta(n)$:** There are no extra arrays allocated inside `rodVal`, so the only extra memory is the recursion call stack. In the worst case (repeatedly cutting off a piece of length $1$), the call stack goes $n$ frames deep before hitting the base case `size <= 0`, which uses $\Theta(n)$ space.
+
+### Bottom-Up Dynamic Programming (`rodCutBottomUpDP`)
+* **Worst-Case Running Time — $\Theta(n^2)$:** Unlike direct recursion, bottom-up DP solves each subproblem $j = 1, \dots, n$ exactly once and saves the result. For each length $j$, the inner loop checks $i = 1, \dots, j$, doing $O(1)$ work per step. Adding up all inner-loop iterations gives:
+  $$\sum_{j=1}^{n} j = \frac{n(n + 1)}{2} = \Theta(n^2)$$
+  Reconstructing the cuts in the `while` loop appends at most $n$ pieces, which takes $O(n)$ time. Overall, $\Theta(n^2) + O(n) = \Theta(n^2)$.
+* **Auxiliary Space — $\Theta(n)$:** Excluding the input `prices` vector (passed by `const` reference), the function creates `maxRevenue` of size $n + 1$, `firstCut` of size $n + 1$, and `optimalCuts` of size at most $n$. That adds up to $2(n + 1) + n = \Theta(n)$ auxiliary space.
+
+### Greedy Heuristic (`greedyRod`)
+* **Worst-Case Running Time — $O(n^2)$:** Our recursive greedy implementation (`greedyRod`) does not pre-sort the pieces or use a heap/priority queue; instead, on each call with remaining length `size`, its `for` loop scans all fitting piece lengths $i = 2, \dots, \text{size}$ to find `maxRatio` maximizing $\frac{p[i]}{i}$, which takes $O(\text{size})$ time. In the worst case (when length $1$ always has the best ratio so `maxRatio = 1` every time), it makes $n$ recursive calls with `size` $= n, n - 1, \dots, 1$, giving $\sum_{k=1}^{n} k = \frac{n(n+1)}{2} = O(n^2)$ time. *(Note: If we instead pre-sorted the pieces by $p[i]/i$ once in $O(n \log n)$ time, the greedy selection could run in $O(n \log n)$ overall, at the cost of storing a sorted index array.)*
+* **Auxiliary Space — $O(n)$:** `greedyRod` allocates no extra heap arrays; its auxiliary space comes from the recursion call stack. In the worst case (`maxRatio = 1` at every step), the recursion reaches depth $n$ before hitting `size <= 0`, using $O(n)$ call-stack space.
+
+---
+
+## 8. Conclusion
+
+Comparing the three approaches makes the trade-offs between correctness and speed clear. The **direct recursive** algorithm (`rodVal`) is guaranteed to find the optimal revenue, but because it re-solves the same subproblems repeatedly, its $\Theta(2^n)$ runtime becomes unusable even around $n = 25$ ($109.27\ \text{ms}$ vs. $2.04\ \mu\text{s}$ for DP). The **greedy heuristic** (`greedyRod`) is simple and fast in practice, but as the $n = 4$ counterexample proves, picking the highest price-per-unit ratio at each step does not guarantee an optimal total revenue ($9$ instead of $10$). **Bottom-up dynamic programming** (`rodCutBottomUpDP`) is the clear winner: by saving each subproblem's answer in a table, it cuts the running time down from exponential $\Theta(2^n)$ to polynomial $\Theta(n^2)$ using only $\Theta(n)$ auxiliary space, while also letting us reconstruct and verify an exact optimal cutting plan in $O(n)$ time.
+
+---
+
+## 9. Contribution Statement
 
